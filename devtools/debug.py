@@ -38,23 +38,7 @@ class DebugArgument:
         self.extra += [(k, v) for k, v in extra.items() if v is not None]
 
     def str(self, highlight: bool = False) -> StrType:
-        s = ''
-        if self.name and not is_literal(self.name):
-            s = f'{sformat(self.name, sformat.blue, apply=highlight)}: '
-
-        suffix = sformat(
-            f" ({self.value.__class__.__name__}){''.join(f' {k}={v}' for k, v in self.extra)}",
-            sformat.dim,
-            apply=highlight,
-        )
-        try:
-            s += pformat(self.value, indent=4, highlight=highlight)
-        except Exception as exc:
-            v = sformat(f'!!! error pretty printing value: {exc!r}', sformat.yellow, apply=highlight)
-            s += f'{self.value!r}{suffix}\n    {v}'
-        else:
-            s += suffix
-        return s
+        pass
 
     def __str__(self) -> StrType:
         return self.str()
@@ -84,18 +68,7 @@ class DebugOutput:
         self.warning = warning
 
     def str(self, highlight: bool = False) -> StrType:
-        if highlight:
-            prefix = (
-                f'{sformat(self.filename, sformat.magenta)}:{sformat(self.lineno, sformat.green)} '
-                f'{sformat(self.frame, sformat.green, sformat.italic)}'
-            )
-            if self.warning:
-                prefix += sformat(f' ({self.warning})', sformat.dim)
-        else:
-            prefix = f'{self.filename}:{self.lineno} {self.frame}'
-            if self.warning:
-                prefix += f' ({self.warning})'
-        return f'{prefix}\n    ' + '\n    '.join(a.str(highlight) for a in self.arguments)
+        pass
 
     def __str__(self) -> StrType:
         return self.str()
@@ -131,98 +104,25 @@ class Debug:
             return args
 
     def format(self, *args: 'Any', frame_depth_: int = 2, **kwargs: 'Any') -> DebugOutput:
-        return self._process(args, kwargs, frame_depth_)
+        pass
 
     def breakpoint(self) -> None:
-        import pdb
-
-        pdb.Pdb(skip=['devtools.*']).set_trace()
+        pass
 
     def timer(self, name: 'Optional[str]' = None, *, verbose: bool = True, file: 'Any' = None, dp: int = 3) -> Timer:
-        return Timer(name=name, verbose=verbose, file=file, dp=dp)
+        pass
 
     def _process(self, args: 'Any', kwargs: 'Any', frame_depth: int) -> DebugOutput:
         """
         BEWARE: this must be called from a function exactly `frame_depth` levels below the top of the stack.
         """
-        # HELP: any errors other than ValueError from _getframe? If so please submit an issue
-        try:
-            call_frame: 'FrameType' = sys._getframe(frame_depth)
-        except ValueError:
-            # "If [ValueError] is deeper than the call stack, ValueError is raised"
-            return self.output_class(
-                filename='<unknown>',
-                lineno=0,
-                frame='',
-                arguments=list(self._args_inspection_failed(args, kwargs)),
-                warning=self._show_warnings and 'error parsing code, call stack too shallow',
-            )
-
-        function = call_frame.f_code.co_name
-
-        from pathlib import Path
-
-        path = Path(call_frame.f_code.co_filename)
-        if path.is_absolute():
-            # make the path relative
-            cwd = Path('.').resolve()
-            try:
-                path = path.relative_to(cwd)
-            except ValueError:
-                # happens if filename path is not within CWD
-                pass
-
-        lineno = call_frame.f_lineno
-        warning = None
-
-        import executing
-
-        source = executing.Source.for_frame(call_frame)
-        if not source.text:
-            warning = 'no code context for debug call, code inspection impossible'
-            arguments = list(self._args_inspection_failed(args, kwargs))
-        else:
-            ex = source.executing(call_frame)
-            function = ex.code_qualname()
-            if not ex.node:
-                warning = 'executing failed to find the calling node'
-                arguments = list(self._args_inspection_failed(args, kwargs))
-            else:
-                arguments = list(self._process_args(ex, args, kwargs))
-
-        return self.output_class(
-            filename=str(path),
-            lineno=lineno,
-            frame=function,
-            arguments=arguments,
-            warning=self._show_warnings and warning,
-        )
+        pass
 
     def _args_inspection_failed(self, args: 'Any', kwargs: 'Any') -> 'Generator[DebugArgument, None, None]':
-        for arg in args:
-            yield self.output_class.arg_class(arg)
-        for name, value in kwargs.items():
-            yield self.output_class.arg_class(value, name=name)
+        pass
 
     def _process_args(self, ex: 'Any', args: 'Any', kwargs: 'Any') -> 'Generator[DebugArgument, None, None]':
-        import ast
-
-        func_ast = ex.node
-        atok = ex.source.asttokens()
-        for arg, ast_arg in zip(args, func_ast.args):
-            if isinstance(ast_arg, ast.Name):
-                yield self.output_class.arg_class(arg, name=ast_arg.id)
-            else:
-                name = ' '.join(map(str.strip, atok.get_text(ast_arg).splitlines()))
-                yield self.output_class.arg_class(arg, name=name)
-
-        kw_arg_names = {}
-        for kw in func_ast.keywords:
-            if isinstance(kw.value, ast.Name):
-                kw_arg_names[kw.arg] = kw.value.id
-
-        for name, value in kwargs.items():
-            yield self.output_class.arg_class(value, name=name, variable=kw_arg_names.get(name))
+        pass
 
 
 debug = Debug()

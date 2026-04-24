@@ -34,7 +34,7 @@ PRETTY_KEY = '__prettier_formatted_value__'
 
 
 def fmt(v: 'Any') -> 'Any':
-    return {PRETTY_KEY: v}
+    pass
 
 
 class SkipPretty(Exception):
@@ -43,14 +43,7 @@ class SkipPretty(Exception):
 
 @cache
 def get_pygments() -> 'Tuple[Any, Any, Any]':
-    try:
-        import pygments
-        from pygments.formatters import Terminal256Formatter
-        from pygments.lexers import PythonLexer
-    except ImportError:  # pragma: no cover
-        return None, None, None
-    else:
-        return pygments, PythonLexer(), Terminal256Formatter(style='vim')
+    pass
 
 
 # common generator types (this is not exhaustive: things like chain are not include to avoid the import)
@@ -98,211 +91,57 @@ class PrettyFormat:
         return s
 
     def _format(self, value: 'Any', indent_current: int, indent_first: bool) -> None:
-        if indent_first:
-            self._stream.write(indent_current * self._c)
-
-        try:
-            pretty_func = getattr(value, '__pretty__')
-        except AttributeError:
-            pass
-        else:
-            # `pretty_func.__class__.__name__ == 'method'` should only be true for bound methods,
-            # `hasattr(pretty_func, '__self__')` is more canonical but weirdly is true for unbound cython functions
-            from unittest.mock import _Call as MockCall
-
-            if pretty_func.__class__.__name__ == 'method' and not isinstance(value, MockCall):
-                try:
-                    gen = pretty_func(fmt=fmt, skip_exc=SkipPretty)
-                    self._render_pretty(gen, indent_current)
-                except SkipPretty:
-                    pass
-                else:
-                    return None
-
-        value_repr = repr(value)
-        if len(value_repr) <= self._simple_cutoff and not isinstance(value, generator_types):
-            self._stream.write(value_repr)
-        else:
-            indent_new = indent_current + self._indent_step
-            for t, func in self._type_lookup:
-                if isinstance(value, t):
-                    func(value, value_repr, indent_current, indent_new)
-                    return None
-
-            self._format_raw(value, value_repr, indent_current, indent_new)
+        pass
 
     def _render_pretty(self, gen: 'Iterable[Any]', indent: int) -> None:
-        prefix = False
-        for v in gen:
-            if isinstance(v, int) and v in {-1, 0, 1}:
-                indent += v * self._indent_step
-                prefix = True
-            else:
-                if prefix:
-                    self._stream.write('\n' + self._c * indent)
-                    prefix = False
-
-                pretty_value = v.get(PRETTY_KEY, MISSING) if (isinstance(v, dict) and len(v) == 1) else MISSING
-                if pretty_value is not MISSING:
-                    self._format(pretty_value, indent, False)
-                elif isinstance(v, str):
-                    self._stream.write(v)
-                else:
-                    # shouldn't happen but will
-                    self._stream.write(repr(v))
+        pass
 
     def _format_dict(self, value: 'Any', _: str, indent_current: int, indent_new: int) -> None:
-        open_, before_, split_, after_, close_ = '{\n', indent_new * self._c, ': ', ',\n', '}'
-        if isinstance(value, OrderedDict):
-            open_, split_, after_, close_ = 'OrderedDict([\n', ', ', '),\n', '])'
-            before_ += '('
-        elif type(value) != dict:
-            open_, close_ = f'<{value.__class__.__name__}({{\n', '})>'
-
-        self._stream.write(open_)
-        for k, v in value.items():
-            self._stream.write(before_)
-            self._format(k, indent_new, False)
-            self._stream.write(split_)
-            self._format(v, indent_new, False)
-            self._stream.write(after_)
-        self._stream.write(indent_current * self._c + close_)
+        pass
 
     def _format_list_like(
         self, value: 'Union[List[Any], Tuple[Any, ...], Set[Any]]', _: str, indent_current: int, indent_new: int
     ) -> None:
-        open_, close_ = '(', ')'
-        for t, *oc in PARENTHESES_LOOKUP:
-            if isinstance(value, t):
-                open_, close_ = oc
-                break
-
-        self._stream.write(open_ + '\n')
-        for v in value:
-            self._format(v, indent_new, True)
-            self._stream.write(',\n')
-        self._stream.write(indent_current * self._c + close_)
+        pass
 
     def _format_tuples(self, value: 'Tuple[Any, ...]', value_repr: str, indent_current: int, indent_new: int) -> None:
-        fields = getattr(value, '_fields', None)
-        if fields:
-            # named tuple
-            self._format_fields(value, zip(fields, value), indent_current, indent_new)
-        else:
-            # normal tuples are just like other similar iterables
-            self._format_list_like(value, value_repr, indent_current, indent_new)
+        pass
 
     def _format_str_bytes(
         self, value: 'Union[str, bytes]', value_repr: str, indent_current: int, indent_new: int
     ) -> None:
-        if self._repr_strings:
-            self._stream.write(value_repr)
-        else:
-            lines = list(self._wrap_lines(value, indent_new))
-            if len(lines) > 1:
-                self._str_lines(lines, indent_current, indent_new)
-            else:
-                self._stream.write(value_repr)
+        pass
 
     def _str_lines(self, lines: 'Iterable[Union[str, bytes]]', indent_current: int, indent_new: int) -> None:
-        self._stream.write('(\n')
-        prefix = indent_new * self._c
-        for line in lines:
-            self._stream.write(prefix + repr(line) + '\n')
-        self._stream.write(indent_current * self._c + ')')
+        pass
 
     def _wrap_lines(self, s: 'Union[str, bytes]', indent_new: int) -> 'Generator[Union[str, bytes], None, None]':
-        width = self._width - indent_new - 3
-        for line in s.splitlines(True):
-            start = 0
-            for pos in range(width, len(line), width):
-                yield line[start:pos]
-                start = pos
-            yield line[start:]
+        pass
 
     def _format_generator(
         self, value: 'Generator[Any, None, None]', value_repr: str, indent_current: int, indent_new: int
     ) -> None:
-        if self._repr_generators:
-            self._stream.write(value_repr)
-        else:
-            name = value.__class__.__name__
-            if name == 'generator':
-                # no name if the name is just "generator"
-                self._stream.write('(\n')
-            else:
-                self._stream.write(f'{name}(\n')
-            for v in value:
-                self._format(v, indent_new, True)
-                self._stream.write(',\n')
-            self._stream.write(indent_current * self._c + ')')
+        pass
 
     def _format_bytearray(self, value: 'Any', _: str, indent_current: int, indent_new: int) -> None:
-        self._stream.write('bytearray')
-        lines = self._wrap_lines(bytes(value), indent_new)
-        self._str_lines(lines, indent_current, indent_new)
+        pass
 
     def _format_ast_expression(self, value: ast.AST, _: str, indent_current: int, indent_new: int) -> None:
-        try:
-            s = ast.dump(value, indent=self._indent_step)
-        except TypeError:
-            # no indent before 3.9
-            s = ast.dump(value)
-        lines = s.splitlines(True)
-        self._stream.write(lines[0])
-        for line in lines[1:]:
-            self._stream.write(indent_current * self._c + line)
+        pass
 
     def _format_dataclass(self, value: 'Any', _: str, indent_current: int, indent_new: int) -> None:
-        try:
-            field_items = value.__dict__.items()
-        except AttributeError:
-            # slots
-            field_items = ((f, getattr(value, f)) for f in value.__slots__)
-        self._format_fields(value, field_items, indent_current, indent_new)
+        pass
 
     def _format_sqlalchemy_class(self, value: 'Any', _: str, indent_current: int, indent_new: int) -> None:
-        if sa_inspect is not None:
-            state = sa_inspect(value)
-            deferred = state.unloaded
-        else:
-            deferred = set()
-
-        fields = [
-            (field, getattr(value, field) if field not in deferred else '<deferred>')
-            for field in dir(value)
-            if not (field.startswith('_') or field in ['metadata', 'registry'])
-        ]
-        self._format_fields(value, fields, indent_current, indent_new)
+        pass
 
     def _format_raw(self, _: 'Any', value_repr: str, indent_current: int, indent_new: int) -> None:
-        lines = value_repr.splitlines(True)
-        if len(lines) > 1 or (len(value_repr) + indent_current) >= self._width:
-            self._stream.write('(\n')
-            wrap_at = self._width - indent_new
-            prefix = indent_new * self._c
-
-            from textwrap import wrap
-
-            for line in lines:
-                sub_lines = wrap(line, wrap_at)
-                for sline in sub_lines:
-                    self._stream.write(prefix + sline + '\n')
-            self._stream.write(indent_current * self._c + ')')
-        else:
-            self._stream.write(value_repr)
+        pass
 
     def _format_fields(
         self, value: 'Any', fields: 'Iterable[Tuple[str, Any]]', indent_current: int, indent_new: int
     ) -> None:
-        self._stream.write(f'{value.__class__.__name__}(\n')
-        for field, v in fields:
-            self._stream.write(indent_new * self._c)
-            if field:  # field is falsy sometimes for odd things like call_args
-                self._stream.write(f'{field}=')
-            self._format(v, indent_new, False)
-            self._stream.write(',\n')
-        self._stream.write(indent_current * self._c + ')')
+        pass
 
 
 pformat = PrettyFormat()

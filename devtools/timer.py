@@ -18,19 +18,13 @@ class TimerResult:
         self.start = perf_counter()
 
     def capture(self) -> None:
-        self.finish = perf_counter()
+        pass
 
     def elapsed(self) -> float:
-        if self.finish:
-            return self.finish - self.start
-        else:
-            return -1
+        pass
 
     def str(self, dp: int = 3) -> StrType:
-        if self._name:
-            return f'{self._name}: {self.elapsed():0.{dp}f}s elapsed'
-        else:
-            return f'{self.elapsed():0.{dp}f}s elapsed'
+        pass
 
     def __str__(self) -> StrType:
         return self.str()
@@ -55,41 +49,13 @@ class Timer:
         return self
 
     def start(self, name: 'Optional[str]' = None, verbose: 'Optional[bool]' = None) -> 'Timer':
-        self.results.append(TimerResult(name or self._name, self._verbose if verbose is None else verbose))
-        return self
+        pass
 
     def capture(self, verbose: 'Optional[bool]' = None) -> 'TimerResult':
-        r = self.results[-1]
-        r.capture()
-        print_ = r.verbose if verbose is None else verbose
-        if print_:
-            print(r.str(self.dp), file=self.file, flush=True)
-        return r
+        pass
 
     def summary(self, verbose: bool = False) -> 'List[float]':
-        times = []
-        for r in self.results:
-            if not r.finish:
-                r.capture()
-            if verbose:
-                print(f'    {r.str(self.dp)}', file=self.file)
-            times.append(r.elapsed())
-
-        if times:
-            from statistics import mean, stdev
-
-            print(
-                f'{len(times)} times: '
-                f'mean={mean(times):0.{self.dp}f}s '
-                f'stdev={stdev(times) if len(times) > 1 else 0:0.{self.dp}f}s '
-                f'min={min(times):0.{self.dp}f}s '
-                f'max={max(times):0.{self.dp}f}s',
-                file=self.file,
-                flush=True,
-            )
-        else:
-            raise RuntimeError('timer not started')
-        return times
+        pass
 
     def __enter__(self) -> 'Timer':
         self.start()

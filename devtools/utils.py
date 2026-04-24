@@ -18,7 +18,7 @@ if MYPY:
 else:
 
     def no_type_check(x: 'Any') -> 'Any':
-        return x
+        pass
 
 
 def isatty(stream: 'Any' = None) -> bool:
@@ -61,9 +61,7 @@ def activate_win_color() -> bool:  # pragma: no cover
     from ctypes import wintypes
 
     def _check_bool(result, func, args):
-        if not result:
-            raise ctypes.WinError(ctypes.get_last_error())
-        return args
+        pass
 
     ERROR_INVALID_PARAMETER = 0x0057
     ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004

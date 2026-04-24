@@ -104,7 +104,7 @@ class Style(IntEnum):
 
     @property
     def styles(self) -> 'Mapping[str, Style]':
-        return self.__class__.__members__
+        pass
 
     def __repr__(self) -> str:
         if self == self.function:
@@ -123,14 +123,11 @@ class Style(IntEnum):
 
 
 def _style_as_int(v: 'Union[Style, int]') -> str:
-    if isinstance(v, Style):
-        return str(v.value)
-    else:
-        return str(v)
+    pass
 
 
 def _as_ansi(s: str) -> str:
-    return f'\033[{s}m'
+    pass
 
 
 sformat = Style(-1)
